@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppServer } from "../src/http/app.js";
 import { SqliteEventStore } from "../src/domain/sqliteEventStore.js";
+import { seedDemoEvents } from "../src/domain/demoEvents.js";
 
 async function withServer(run, options) {
   const server = createAppServer(options);
@@ -71,6 +72,7 @@ test("local event photos are served with an image content type", async () => {
       "food-event.jpg",
       "arts-event.jpg",
       "cinema-event.jpg",
+      "nigerian-film-set.jpg",
     ]) {
       const response = await fetch(`${baseUrl}/images/${image}`);
       assert.equal(response.status, 200);
@@ -571,6 +573,38 @@ test("event listing hides drafts and supports sorting and capacity filters", asy
     const events = await response.json();
     assert.equal(events.length, 1);
     assert.equal(events[0].id, "large");
+  }, { store });
+  store.close();
+});
+
+test("replacing demo listings hides retired movies while preserving their bookings", async () => {
+  const store = new SqliteEventStore(":memory:");
+  store.create({
+    id: "afterglow-live",
+    name: "Retired sample event",
+    ticketTiers: [{ id: "general", capacity: 2 }],
+  });
+  store.publish("afterglow-live");
+  const oldBooking = store.find("afterglow-live").ticketing.book({
+    tierId: "general",
+    attendeeName: "Ada",
+    quantity: 1,
+  });
+  const seed = seedDemoEvents(store);
+
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/events`);
+    const events = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(
+      events.map((event) => event.id).sort(),
+      ["agbara-nla-return", "jagun-jagun-screening"],
+    );
+    assert.equal(seed.publishedCount, 2);
+    assert.equal(
+      store.find("afterglow-live").ticketing.findBooking(oldBooking.reference).attendeeName,
+      "Ada",
+    );
   }, { store });
   store.close();
 });

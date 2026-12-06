@@ -7,19 +7,26 @@ test("demo events are seeded idempotently without resetting existing inventory",
   const store = new SqliteEventStore(":memory:");
   try {
     const firstSeed = seedDemoEvents(store);
-    assert.deepEqual(firstSeed, { createdCount: 6, publishedCount: 6 });
-    const booking = store.find("afterglow-live").ticketing.book({
-      tierId: "standard",
+    assert.deepEqual(firstSeed, { createdCount: 2, publishedCount: 2 });
+    const booking = store.find("agbara-nla-return").ticketing.book({
+      tierId: "premium-2d",
       attendeeName: "Ada",
       quantity: 1,
     });
 
     const secondSeed = seedDemoEvents(store);
-    assert.deepEqual(secondSeed, { createdCount: 0, publishedCount: 6 });
-    assert.equal(store.find("afterglow-live").ticketing.available("standard"), 119);
+    assert.deepEqual(secondSeed, { createdCount: 0, publishedCount: 2 });
+    assert.equal(store.find("agbara-nla-return").ticketing.available("premium-2d"), 79);
     assert.equal(
-      store.find("afterglow-live").ticketing.findBooking(booking.reference).attendeeName,
+      store.find("agbara-nla-return").ticketing.findBooking(booking.reference).attendeeName,
       "Ada",
+    );
+    assert.deepEqual(
+      store.publishedEvents().map((record) => record.event.name).sort(),
+      [
+        "Agbara Nla: The Return — Now Showing",
+        "Jagun Jagun — Special Screening (Demo)",
+      ],
     );
   } finally {
     store.close();

@@ -24,6 +24,7 @@ const staticFiles = new Map([
   ["/images/food-event.jpg", { file: "images/food-event.jpg", type: "image/jpeg" }],
   ["/images/arts-event.jpg", { file: "images/arts-event.jpg", type: "image/jpeg" }],
   ["/images/cinema-event.jpg", { file: "images/cinema-event.jpg", type: "image/jpeg" }],
+  ["/images/nigerian-film-set.jpg", { file: "images/nigerian-film-set.jpg", type: "image/jpeg" }],
 ]);
 
 function sendText(response, status, body, contentType) {

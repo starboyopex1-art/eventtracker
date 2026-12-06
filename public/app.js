@@ -39,9 +39,13 @@ let currentUser = getSession()?.user;
 let authMode = "login";
 
 function formatMoney(cents, currency = "USD") {
-  return new Intl.NumberFormat(undefined, {
+  const locale = currency === "NGN" ? "en-NG" : undefined;
+  const fractionDigits = currency === "NGN" ? 0 : undefined;
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(cents / 100);
 }
 
@@ -146,6 +150,9 @@ function getPalette(index) {
 function eventPhoto(event) {
   const category = event.category.toLowerCase();
   const name = event.name.toLowerCase();
+  if (category.includes("nigerian cinema")) {
+    return "/images/nigerian-film-set.jpg";
+  }
   if (name.includes("cinema") || name.includes("film")) {
     return "/images/cinema-event.jpg";
   }
@@ -223,7 +230,9 @@ function createEventCard(event, index) {
   price.className = "event-price";
   price.textContent = `From ${formatMoney(eventPrice(event), event.currency)}`;
   const priceNote = document.createElement("small");
-  priceNote.textContent = " / ticket";
+  priceNote.textContent = event.currency === "NGN"
+    ? " / ticket · general category rate"
+    : " / ticket";
   price.append(priceNote);
   const openButton = document.createElement("button");
   openButton.className = "event-card-button";

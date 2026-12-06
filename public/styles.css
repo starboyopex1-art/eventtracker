@@ -1170,6 +1170,15 @@ p {
   font-size: 0.72rem;
 }
 
+.site-footer > .media-credit {
+  max-width: 24rem;
+  line-height: 1.5;
+}
+
+.media-credit a {
+  color: inherit;
+}
+
 .footer-local {
   display: inline-flex;
   align-items: center;
