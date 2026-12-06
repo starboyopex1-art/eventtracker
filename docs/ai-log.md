@@ -65,3 +65,9 @@
 - **What I asked:** Make the site feel like a polished event booking experience with realistic photos and a light/dark theme switch.
 - **What came back:** Replaced the illustrated hero and event card art with locally bundled Unsplash event photography, added event-category quick filters and clearer ticket pricing/availability, and added a persistent accessible theme toggle.
 - **What was wrong or changed:** The imagery is served from the project itself to avoid runtime dependency on a third-party image host. Tests cover photo routes and the existing booking suite remains passing.
+
+## Vercel demo events endpoint
+
+- **What I asked:** Use the in-memory demo approach so the Vercel preview can load its sample events.
+- **What came back:** Added a Vercel serverless `/api/events` function that seeds the six source-controlled demo events into an in-memory store and serves the existing event-list response, including search. The endpoint is read-only.
+- **What was wrong or changed:** Vercel does not run the local `scripts/server.js` process, so its SQLite-backed `/api/events` route was absent. The Vercel demo store is temporary and does not provide persistent bookings or account data; SQLite remains the local app's store.
