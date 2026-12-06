@@ -36,6 +36,7 @@ Each build lives on branch `build-N`, is verified with tests/checks, logged in `
 - **Deliverable:** Browser UI (HTML, CSS, ES modules) for browsing/filtering events, viewing event details, selecting tiers, checkout countdown, and mock card payment.
 - **Done when:**
   - Core user flows work smoothly in the browser with basic keyboard/form accessibility and no external UI frameworks.
+  - The local server seeds the published sample events into a fresh database on startup; `npm run seed:demo` can also add them manually and safely.
 
 ## Build 7: Login, Roles & Connected App
 - **Deliverable:** Sign up/login, password hashing, token-based auth, role authorization (Organizer, Attendee, Staff), and frontend connected to the real API.

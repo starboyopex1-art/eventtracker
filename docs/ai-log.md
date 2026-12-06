@@ -53,3 +53,9 @@
 - **What I asked:** Add signed QR tickets, staff check-in with replay protection, security headers, rate limiting, and CI test configuration.
 - **What came back:** Ticket signing/verification, scan endpoint, camera/manual scan UI, security headers, rate limiter, and CI workflow.
 - **What was wrong or changed:** Added a migration for ticket IDs on existing SQLite bookings and added manual code fallback when `BarcodeDetector` is unavailable in the browser. Ignored local SQLite files and signing keys so secrets/data are not committed.
+
+## Sample events on fresh installs
+
+- **What I asked:** Ensure the events are included when the project is pushed and used from a fresh checkout.
+- **What came back:** Moved the sample event catalog into source code and seed it idempotently when the local server starts, with a regression test that confirms existing bookings/inventory are preserved.
+- **What was wrong or changed:** SQLite remains ignored so personal bookings and local secrets are not pushed. A fresh database now receives the same six published demo events automatically.

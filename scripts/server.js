@@ -1,6 +1,7 @@
 import { createAppServer } from "../src/http/app.js";
 import { SqliteEventStore } from "../src/domain/sqliteEventStore.js";
 import { loadTicketSigningSecret } from "../src/domain/ticketSecret.js";
+import { seedDemoEvents } from "../src/domain/demoEvents.js";
 import { fileURLToPath } from "node:url";
 
 const port = Number(process.env.PORT ?? 3000);
@@ -12,6 +13,10 @@ const databasePath =
   process.env.DATABASE_PATH ??
   fileURLToPath(new URL("../data/events.sqlite", import.meta.url));
 const store = new SqliteEventStore(databasePath);
+const { createdCount, publishedCount } = seedDemoEvents(store);
+console.log(
+  `Demo event seed complete (added: ${createdCount}, published: ${publishedCount}).`,
+);
 const ticketSigningKeyPath =
   process.env.TICKET_SIGNING_KEY_PATH ??
   fileURLToPath(new URL("../data/ticket-signing.key", import.meta.url));
