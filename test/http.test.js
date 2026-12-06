@@ -63,6 +63,23 @@ test("static stylesheet is served with its content type", async () => {
   });
 });
 
+test("local event photos are served with an image content type", async () => {
+  await withServer(async (baseUrl) => {
+    for (const image of [
+      "hero-concert.jpg",
+      "live-music.jpg",
+      "food-event.jpg",
+      "arts-event.jpg",
+      "cinema-event.jpg",
+    ]) {
+      const response = await fetch(`${baseUrl}/images/${image}`);
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get("content-type"), /^image\/jpeg/);
+      assert.ok((await response.arrayBuffer()).byteLength > 10_000);
+    }
+  });
+});
+
 test("browser modules are served as static JavaScript", async () => {
   await withServer(async (baseUrl) => {
     const app = await fetch(`${baseUrl}/app.js`);

@@ -19,6 +19,11 @@ const staticFiles = new Map([
   ["/styles.css", { file: "styles.css", type: "text/css; charset=utf-8" }],
   ["/app.js", { file: "app.js", type: "text/javascript; charset=utf-8" }],
   ["/api-client.js", { file: "api-client.js", type: "text/javascript; charset=utf-8" }],
+  ["/images/hero-concert.jpg", { file: "images/hero-concert.jpg", type: "image/jpeg" }],
+  ["/images/live-music.jpg", { file: "images/live-music.jpg", type: "image/jpeg" }],
+  ["/images/food-event.jpg", { file: "images/food-event.jpg", type: "image/jpeg" }],
+  ["/images/arts-event.jpg", { file: "images/arts-event.jpg", type: "image/jpeg" }],
+  ["/images/cinema-event.jpg", { file: "images/cinema-event.jpg", type: "image/jpeg" }],
 ]);
 
 function sendText(response, status, body, contentType) {

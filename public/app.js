@@ -10,6 +10,8 @@ const savedReferencesKey = "gather.bookingReferences";
 const holdDurationSeconds = 5 * 60;
 const eventGrid = document.querySelector("#event-grid");
 const eventFilters = document.querySelector("#event-filters");
+const categoryChips = document.querySelector("#category-chips");
+const themeToggle = document.querySelector("#theme-toggle");
 const searchInput = document.querySelector("#search-input");
 const categoryFilter = document.querySelector("#category-filter");
 const sortFilter = document.querySelector("#sort-filter");
@@ -99,6 +101,28 @@ function showToast(message) {
   toastTimeout = setTimeout(() => toast.classList.remove("visible"), 5000);
 }
 
+function applyTheme(theme, persist = false) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content =
+    isDark ? "#15131d" : "#f6f7f3";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute(
+    "aria-label",
+    `Switch to ${isDark ? "light" : "dark"} mode`,
+  );
+  themeToggle.querySelector(".theme-toggle-icon").textContent = isDark ? "☀" : "☾";
+  document.querySelector("#theme-toggle-label").textContent = isDark ? "Light" : "Dark";
+
+  if (persist) {
+    try {
+      localStorage.setItem("gather.theme", isDark ? "dark" : "light");
+    } catch {
+      showToast("Theme changed, but this browser could not save your preference.");
+    }
+  }
+}
+
 function errorMessage(error) {
   if (error instanceof ApiError) {
     if (error.code === "AUTHENTICATION_REQUIRED" && !currentUser) {
@@ -119,13 +143,32 @@ function getPalette(index) {
   return `palette-${(index % 6) + 1}`;
 }
 
-function createArtwork(className, index) {
+function eventPhoto(event) {
+  const category = event.category.toLowerCase();
+  const name = event.name.toLowerCase();
+  if (name.includes("cinema") || name.includes("film")) {
+    return "/images/cinema-event.jpg";
+  }
+  if (category.includes("food") || category.includes("drink")) {
+    return "/images/food-event.jpg";
+  }
+  if (category.includes("art") || category.includes("culture")) {
+    return "/images/arts-event.jpg";
+  }
+  return "/images/live-music.jpg";
+}
+
+function createArtwork(className, index, event) {
   const artwork = document.createElement("div");
   artwork.className = `${className} ${getPalette(index)}`;
   artwork.setAttribute("aria-hidden", "true");
-  const orb = document.createElement("span");
-  orb.className = "art-orb";
-  artwork.append(orb);
+  const image = document.createElement("img");
+  image.className = "event-photo";
+  image.src = eventPhoto(event);
+  image.alt = "";
+  image.loading = "lazy";
+  image.decoding = "async";
+  artwork.append(image);
   return artwork;
 }
 
@@ -138,11 +181,28 @@ function createEventCard(event, index) {
   const article = document.createElement("article");
   article.className = "event-card";
 
-  const artwork = createArtwork("event-card-art", index);
+  const artwork = createArtwork("event-card-art", index, event);
   const category = document.createElement("span");
   category.className = "event-type";
   category.textContent = event.category;
   artwork.append(category);
+  if (event.startsAt) {
+    const dateString = event.startsAt.slice(0, 10);
+    const eventDate = /^\d{4}-\d{2}-\d{2}$/.test(dateString)
+      ? new Date(`${dateString}T12:00:00Z`)
+      : new Date(event.startsAt);
+    if (!Number.isNaN(eventDate.getTime())) {
+      const dateBadge = document.createElement("span");
+      dateBadge.className = "event-date-badge";
+      const month = document.createElement("small");
+      month.textContent = new Intl.DateTimeFormat(undefined, { month: "short" })
+        .format(eventDate);
+      const day = document.createElement("strong");
+      day.textContent = String(eventDate.getDate());
+      dateBadge.append(month, day);
+      artwork.append(dateBadge);
+    }
+  }
 
   const body = document.createElement("div");
   body.className = "event-card-body";
@@ -161,7 +221,7 @@ function createEventCard(event, index) {
   bottom.className = "event-card-bottom";
   const price = document.createElement("span");
   price.className = "event-price";
-  price.textContent = formatMoney(eventPrice(event), event.currency);
+  price.textContent = `From ${formatMoney(eventPrice(event), event.currency)}`;
   const priceNote = document.createElement("small");
   priceNote.textContent = " / ticket";
   price.append(priceNote);
@@ -169,9 +229,13 @@ function createEventCard(event, index) {
   openButton.className = "event-card-button";
   openButton.type = "button";
   openButton.dataset.eventId = event.id;
-  openButton.textContent = "View event →";
+  openButton.textContent = "Get tickets →";
+  const availability = document.createElement("p");
+  const hasAvailability = event.ticketTiers.some((tier) => tier.available > 0);
+  availability.className = `event-card-availability${hasAvailability ? "" : " sold-out"}`;
+  availability.textContent = hasAvailability ? "Tickets available" : "Join the waitlist";
   bottom.append(price, openButton);
-  body.append(date, title, venue, bottom);
+  body.append(date, title, venue, availability, bottom);
   article.append(artwork, body);
   return article;
 }
@@ -188,6 +252,21 @@ function updateCategories() {
   if (categories.includes(selected)) {
     categoryFilter.value = selected;
   }
+  const categoryOptions = [
+    { label: "All events", value: "" },
+    ...categories.map((category) => ({ label: category, value: category })),
+  ];
+  categoryChips.replaceChildren(
+    ...categoryOptions.map(({ label, value }) => {
+      const button = document.createElement("button");
+      button.className = "category-chip";
+      button.type = "button";
+      button.dataset.category = value;
+      button.textContent = label;
+      button.setAttribute("aria-pressed", String(value === categoryFilter.value));
+      return button;
+    }),
+  );
 }
 
 function sortEventsForDisplay(list) {
@@ -209,6 +288,9 @@ function sortEventsForDisplay(list) {
 
 function renderEvents() {
   const category = categoryFilter.value;
+  for (const chip of categoryChips.querySelectorAll(".category-chip")) {
+    chip.setAttribute("aria-pressed", String(chip.dataset.category === category));
+  }
   const filtered = events.filter((event) => !category || event.category === category);
   const sorted = sortEventsForDisplay(filtered);
   eventGrid.replaceChildren(...sorted.map(createEventCard));
@@ -217,7 +299,7 @@ function renderEvents() {
   emptyState.querySelector("h3").textContent = "No plans found. Yet.";
   emptyState.querySelector("p").textContent =
     "Try another search, or clear your filters and see what’s on.";
-  resultsCount.textContent = `${sorted.length} ${sorted.length === 1 ? "good thing" : "good things"} to look forward to`;
+  resultsCount.textContent = `${sorted.length} ${sorted.length === 1 ? "event" : "events"} to book`;
 }
 
 async function loadEvents() {
@@ -290,6 +372,12 @@ function showEventDialog(event) {
 
   const artwork = document.querySelector("#dialog-art");
   artwork.className = `dialog-event-art ${getPalette(events.indexOf(event))}`;
+  const image = document.createElement("img");
+  image.className = "event-photo";
+  image.src = eventPhoto(event);
+  image.alt = "";
+  image.decoding = "async";
+  artwork.replaceChildren(image);
   const options = event.ticketTiers.map((tier) => {
     const option = new Option(
       `${tier.id} · ${formatMoney(tier.priceCents, event.currency)} · ${tier.available} left`,
@@ -514,7 +602,6 @@ function renderAccount() {
   document.querySelector("#account-button").textContent = signedIn
     ? `${currentUser.name} · Sign out`
     : "Sign in";
-  document.querySelector("#organizer-signin-button").hidden = signedIn;
   document.querySelector("#my-tickets").hidden =
     signedIn && currentUser.role !== "attendee";
   document.querySelector("#lookup-form").hidden = currentUser?.role !== "attendee";
@@ -630,6 +717,12 @@ eventFilters.addEventListener("submit", (event) => {
 });
 
 categoryFilter.addEventListener("change", renderEvents);
+categoryChips.addEventListener("click", (event) => {
+  const chip = event.target.closest(".category-chip");
+  if (!chip) return;
+  categoryFilter.value = chip.dataset.category;
+  renderEvents();
+});
 sortFilter.addEventListener("change", renderEvents);
 document.querySelector("#clear-filters").addEventListener("click", () => {
   searchInput.value = "";
@@ -844,9 +937,9 @@ document.querySelector("#account-button").addEventListener("click", async () => 
   document.querySelector("#account-dialog").showModal();
 });
 
-document.querySelector("#organizer-signin-button").addEventListener("click", () => {
-  setAuthMode("organizer");
-  document.querySelector("#account-dialog").showModal();
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme, true);
 });
 
 document.querySelector("#close-account-dialog").addEventListener("click", () => {
@@ -1037,6 +1130,13 @@ document.querySelector("#start-scanner").addEventListener("click", async (event)
     button.disabled = false;
   }
 });
+
+try {
+  const savedTheme = localStorage.getItem("gather.theme");
+  applyTheme(savedTheme === "light" ? "light" : "dark");
+} catch {
+  applyTheme("dark");
+}
 
 loadEvents();
 refreshAccount().catch((error) => showToast(errorMessage(error)));

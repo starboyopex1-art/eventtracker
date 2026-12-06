@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f7f3">
+    <meta name="theme-color" content="#15131d">
     <meta
       name="description"
       content="Find local live events, book tickets and manage your bookings."
@@ -24,7 +24,10 @@
         <a href="#my-tickets">My tickets</a>
       </nav>
       <div class="header-actions">
-        <button class="text-button organizer-signin-button" id="organizer-signin-button" type="button">Organizer sign in</button>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true">
+          <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+          <span id="theme-toggle-label">Light</span>
+        </button>
         <button class="text-button" id="account-button" type="button">Sign in</button>
         <a class="header-cta" href="#discover">Find an event <span aria-hidden="true">↗</span></a>
       </div>
@@ -33,35 +36,30 @@
     <main id="main-content">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> MAKE ROOM FOR A GOOD TIME</p>
-          <h1 id="hero-title">A little more <em>life.</em><br>A lot more live.</h1>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR CITY, YOUR NEXT GREAT NIGHT</p>
+          <h1 id="hero-title">Find your<br><em>next event.</em></h1>
           <p class="hero-description">
-            Find the nights, sounds and stories you’ll be talking about long
-            after the encore.
+            Live music, food, art and one-of-a-kind experiences are closer than
+            you think. Find your plan and book your spot.
           </p>
           <a class="button button-dark hero-button" href="#discover">
             Explore events <span aria-hidden="true">↓</span>
           </a>
           <div class="hero-footnote">
-            <span class="avatar-stack" aria-hidden="true">
-              <span>J</span><span>M</span><span>A</span>
-            </span>
-            <span>Good plans start here.</span>
+            <span class="hero-footnote-mark" aria-hidden="true">✓</span>
+            <span>Easy booking · QR ticket after checkout</span>
           </div>
         </div>
-        <div class="hero-art" aria-label="Illustration of a live music crowd">
-          <div class="hero-sun"></div>
-          <div class="hero-sticker">LIVE<br>MORE</div>
-          <div class="hero-stage">
-            <span class="stage-beam stage-beam-one"></span>
-            <span class="stage-beam stage-beam-two"></span>
-            <span class="stage-light"></span>
-            <span class="stage-person stage-person-one"></span>
-            <span class="stage-person stage-person-two"></span>
-            <span class="stage-person stage-person-three"></span>
-            <span class="stage-person stage-person-four"></span>
-          </div>
-          <div class="hero-art-label"><span>01</span> THE NIGHT IS YOURS</div>
+        <div class="hero-art">
+          <img
+            class="hero-photo"
+            src="/images/hero-concert.jpg"
+            alt="A live concert crowd enjoying a show beneath colorful stage lights"
+            fetchpriority="high"
+          >
+          <div class="hero-photo-overlay" aria-hidden="true"></div>
+          <div class="hero-sticker">MAKE<br>IT A NIGHT</div>
+          <div class="hero-art-label"><span>LIVE</span> FIND YOUR NEXT SHOW</div>
         </div>
       </section>
 
@@ -69,10 +67,12 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow">YOUR NEXT GREAT STORY</p>
-            <h2 id="events-title">Find your <em>thing.</em></h2>
+            <h2 id="events-title">Find your next <em>event.</em></h2>
           </div>
-          <p class="section-aside">Good things are happening near you.</p>
+          <p class="section-aside">Pick a plan. We’ll save you a seat.</p>
         </div>
+
+        <div class="category-chips" id="category-chips" role="group" aria-label="Browse events by category"></div>
 
         <form class="event-filters" id="event-filters" role="search">
           <label class="search-field">
@@ -99,7 +99,7 @@
 
         <div class="results-line">
           <p id="results-count" aria-live="polite">Finding good things…</p>
-          <span class="results-note"><span aria-hidden="true">✳</span> Hand-picked for a good night out</span>
+          <span class="results-note"><span aria-hidden="true">✳</span> Tickets for nights worth remembering</span>
         </div>
         <div class="event-grid" id="event-grid" aria-live="polite" aria-busy="true"></div>
         <div class="empty-state" id="empty-state" hidden>
