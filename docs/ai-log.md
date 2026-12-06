@@ -58,7 +58,7 @@
 
 - **What I asked:** Ensure the events are included when the project is pushed and used from a fresh checkout.
 - **What came back:** Moved the sample event catalog into source code and seed it idempotently when the local server starts, with a regression test that confirms existing bookings/inventory are preserved.
-- **What was wrong or changed:** SQLite remains ignored so personal bookings and local secrets are not pushed. A fresh database receives the source-controlled catalog automatically. The current catalog has two Nigerian movie entries; retired sample events remain hidden from discovery while existing bookings are preserved.
+- **What was wrong or changed:** SQLite remains ignored so personal bookings and local secrets are not pushed. A fresh database receives the source-controlled catalog automatically. Existing sample events are updated with Nigerian locations and NGN currency without resetting their ticket inventory or bookings.
 
 ## Event-focused visual refresh
 
@@ -72,8 +72,8 @@
 - **What came back:** Added a Vercel rewrite that sends API routes through one serverless function. It seeds the source-controlled demo events into an in-memory SQLite database and reuses the existing API routes for browsing, attendee sign-in, reservations, mock payments, and booking lookup.
 - **What was wrong or changed:** Vercel does not run the local `scripts/server.js` process. The demo API keeps its database only in a warm function instance, so accounts, reservations, inventory updates, and ticket signatures are not guaranteed to be shared across instances or survive a cold start. SQLite remains the local app's persistent store.
 
-## Nigerian movie demo listings
+## Restoring the original demo events for Nigeria
 
-- **What I asked:** Replace the sample events with Nigerian films, show naira prices, and keep the concert hero while changing the event-card photo.
-- **What came back:** Replaced the sample catalog with Agbara Nla: The Return and a clearly marked Jagun Jagun demo screening. Both use NGN, Filmhouse's published general ticket categories (₦9,500 Premium 2D and ₦5,000 Pop Wednesday) as price guides, and a locally bundled photo of a Nollywood film set. The concert hero remains unchanged.
-- **What was wrong or changed:** Research found Silverbird listing weekday windows for Agbara Nla but no fixed dated showtime or movie-specific price; Jagun Jagun had no current cinema listing. The event cards therefore identify uncertain dates/venues and mark Jagun Jagun as a demo. Price guides are not represented as film-specific quotes. The photo is by Bestvillage, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_film_set_in_Nollywood_Awka.jpg), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **What I asked:** Restore the original six demo events and only localize their venues and currency.
+- **What came back:** Restored the original event names, descriptions, categories, schedules, ticket tiers, and imagery. Updated the sample venues to Nigerian locations and prices to display in naira.
+- **What was wrong or changed:** The local SQLite database may already contain the previous demo or movie listings. Seeding updates the six restored events' locations and currency without resetting available tickets or bookings, and keeps the movie-only entries hidden from public discovery.

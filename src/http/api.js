@@ -1,7 +1,7 @@
 import { DomainError } from "../domain/errors.js";
 import { randomBytes } from "node:crypto";
 import QRCode from "qrcode";
-import { retiredDemoEventIds } from "../domain/demoEvents.js";
+import { withdrawnDemoEventIds } from "../domain/demoEvents.js";
 import { signTicket, verifyTicket } from "../domain/signedTickets.js";
 import {
   filterEvents,
@@ -348,7 +348,7 @@ async function dispatch(request, response, url, store, ticketSecret) {
     }
     if (request.method === "GET" || request.method === "HEAD") {
       const published = store.publishedEvents().filter(
-        (record) => !retiredDemoEventIds.includes(record.event.id),
+        (record) => !withdrawnDemoEventIds.includes(record.event.id),
       );
       const searched = searchEvents(
         published.map((record) => record.event),

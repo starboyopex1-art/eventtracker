@@ -72,7 +72,6 @@ test("local event photos are served with an image content type", async () => {
       "food-event.jpg",
       "arts-event.jpg",
       "cinema-event.jpg",
-      "nigerian-film-set.jpg",
     ]) {
       const response = await fetch(`${baseUrl}/images/${image}`);
       assert.equal(response.status, 200);
@@ -577,32 +576,33 @@ test("event listing hides drafts and supports sorting and capacity filters", asy
   store.close();
 });
 
-test("replacing demo listings hides retired movies while preserving their bookings", async () => {
+test("restored catalog hides prior movie demos without deleting their bookings", async () => {
   const store = new SqliteEventStore(":memory:");
   store.create({
-    id: "afterglow-live",
-    name: "Retired sample event",
-    ticketTiers: [{ id: "general", capacity: 2 }],
+    id: "agbara-nla-return",
+    name: "Agbara Nla: The Return — Now Showing",
+    venue: "Silverbird Cinemas, Nigeria",
+    category: "Nigerian cinema",
+    currency: "NGN",
+    ticketTiers: [{ id: "premium-2d", capacity: 2 }],
   });
-  store.publish("afterglow-live");
-  const oldBooking = store.find("afterglow-live").ticketing.book({
-    tierId: "general",
+  store.publish("agbara-nla-return");
+  const booking = store.find("agbara-nla-return").ticketing.book({
+    tierId: "premium-2d",
     attendeeName: "Ada",
     quantity: 1,
   });
-  const seed = seedDemoEvents(store);
+  seedDemoEvents(store);
 
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/events`);
     const events = await response.json();
     assert.equal(response.status, 200);
-    assert.deepEqual(
-      events.map((event) => event.id).sort(),
-      ["agbara-nla-return", "jagun-jagun-screening"],
-    );
-    assert.equal(seed.publishedCount, 2);
+    assert.equal(events.length, 6);
+    assert.ok(events.every((event) => event.currency === "NGN"));
+    assert.ok(events.every((event) => event.venue.includes("Nigeria")));
     assert.equal(
-      store.find("afterglow-live").ticketing.findBooking(oldBooking.reference).attendeeName,
+      store.find("agbara-nla-return").ticketing.findBooking(booking.reference).attendeeName,
       "Ada",
     );
   }, { store });

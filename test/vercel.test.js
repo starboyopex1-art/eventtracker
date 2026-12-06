@@ -37,30 +37,22 @@ test("Vercel API serves the seeded demo catalog", async () => {
     assert.match(response.headers.get("content-type"), /application\/json/);
 
     const events = await response.json();
-    assert.equal(events.length, 2);
-    assert.deepEqual(
-      events.map((event) => event.id).sort(),
-      ["agbara-nla-return", "jagun-jagun-screening"],
-    );
-    assert.ok(events.every((event) => event.category === "Nigerian cinema"));
+    assert.equal(events.length, 6);
+    assert.equal(events[0].name, "Afterglow — Live in Concert");
+    assert.equal(events[0].published, true);
+    assert.equal(events[0].ticketTiers[0].available, events[0].ticketTiers[0].capacity);
+    assert.ok(events.every((event) => event.venue.includes("Nigeria")));
     assert.ok(events.every((event) => event.currency === "NGN"));
-    assert.ok(events.every((event) => event.ticketTiers[0].available === event.ticketTiers[0].capacity));
-    assert.ok(events.every((event) => !event.startsAt));
-    const jagun = events.find((event) => event.id === "jagun-jagun-screening");
-    assert.deepEqual(
-      jagun.ticketTiers.map((tier) => tier.priceCents),
-      [950000, 500000],
-    );
   });
 });
 
 test("Vercel API applies event search parameters", async () => {
   await withVercelApi(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/api/events?search=agbara`);
+    const response = await fetch(`${baseUrl}/api/events?search=rooftop`);
     assert.equal(response.status, 200);
     assert.deepEqual(
       (await response.json()).map((event) => event.id),
-      ["agbara-nla-return"],
+      ["blue-hour-film", "rooftop-sessions"],
     );
   });
 });
@@ -82,11 +74,11 @@ test("Vercel API supports attendee signup, reservation, payment, and booking loo
     const authorization = { Authorization: `Bearer ${session.token}` };
 
     const reservationResponse = await fetch(
-      `${baseUrl}/api/events/jagun-jagun-screening/bookings`,
+      `${baseUrl}/api/events/paper-gardens/bookings`,
       {
         method: "POST",
         headers: { ...authorization, "Content-Type": "application/json" },
-        body: JSON.stringify({ tierId: "premium-2d", quantity: 2 }),
+        body: JSON.stringify({ tierId: "workshop", quantity: 2 }),
       },
     );
     assert.equal(reservationResponse.status, 201);
@@ -115,8 +107,8 @@ test("Vercel API supports attendee signup, reservation, payment, and booking loo
 
     const eventsResponse = await fetch(`${baseUrl}/api/events`);
     const events = await eventsResponse.json();
-    const tickets = events.find((event) => event.id === "jagun-jagun-screening")
-      .ticketTiers.find((tier) => tier.id === "premium-2d");
-    assert.equal(tickets.available, tickets.capacity - 2);
+    const workshop = events.find((event) => event.id === "paper-gardens")
+      .ticketTiers.find((tier) => tier.id === "workshop");
+    assert.equal(workshop.available, workshop.capacity - 2);
   });
 });

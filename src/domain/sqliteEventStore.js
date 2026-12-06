@@ -630,6 +630,24 @@ export class SqliteEventStore {
     return row ? this.#recordFromRow(row) : undefined;
   }
 
+  updateEventLocationAndCurrency(id, { venue, currency }) {
+    this.#assertOpen();
+    const record = this.find(id);
+    if (!record) {
+      fail("EVENT_NOT_FOUND", `Event "${id}" was not found.`);
+    }
+
+    const updatedEvent = createEvent({
+      ...record.event,
+      venue,
+      currency,
+    });
+    this.#database
+      .prepare("UPDATE events SET venue = ?, currency = ? WHERE id = ?")
+      .run(updatedEvent.venue, updatedEvent.currency, id);
+    return this.find(id);
+  }
+
   publish(id) {
     this.#assertOpen();
     return this.#transaction(() => {
