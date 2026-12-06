@@ -1,11 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { createDemoApiHandler } from "../api/[...path].js";
+import { createDemoApiHandler } from "../api/events.js";
 
 async function withVercelApi(run) {
   const demoApi = createDemoApiHandler();
-  const server = createServer(demoApi.handler);
+  const server = createServer((request, response) => {
+    const url = new URL(request.url ?? "/", "http://localhost");
+    if (url.pathname.startsWith("/api/") && url.pathname !== "/api/events") {
+      url.searchParams.set("__api_path", url.pathname.slice("/api/".length));
+      url.pathname = "/api/events";
+      request.url = `${url.pathname}${url.search}`;
+    }
+    demoApi.handler(request, response);
+  });
   await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", resolve);
