@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import events from "../api/events.js";
+import { createDemoApiHandler } from "../api/[...path].js";
 
-async function withVercelEvents(run) {
-  const server = createServer(events);
+async function withVercelApi(run) {
+  const demoApi = createDemoApiHandler();
+  const server = createServer(demoApi.handler);
   await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", resolve);
@@ -17,11 +18,12 @@ async function withVercelEvents(run) {
     await new Promise((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
     });
+    demoApi.close();
   }
 }
 
-test("Vercel events function serves the seeded demo catalog", async () => {
-  await withVercelEvents(async (baseUrl) => {
+test("Vercel API serves the seeded demo catalog", async () => {
+  await withVercelApi(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/events?sortBy=name`);
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /application\/json/);
@@ -34,8 +36,8 @@ test("Vercel events function serves the seeded demo catalog", async () => {
   });
 });
 
-test("Vercel events function applies API search parameters", async () => {
-  await withVercelEvents(async (baseUrl) => {
+test("Vercel API applies event search parameters", async () => {
+  await withVercelApi(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/events?search=rooftop`);
     assert.equal(response.status, 200);
     assert.deepEqual(
@@ -45,16 +47,58 @@ test("Vercel events function applies API search parameters", async () => {
   });
 });
 
-test("Vercel events function is read-only", async () => {
-  await withVercelEvents(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/api/events`, { method: "POST" });
-    assert.equal(response.status, 405);
-    assert.equal(response.headers.get("allow"), "GET, HEAD");
-    assert.deepEqual(await response.json(), {
-      error: {
-        code: "METHOD_NOT_ALLOWED",
-        message: "The Vercel demo endpoint is read-only.",
-      },
+test("Vercel API supports attendee signup, reservation, payment, and booking lookup", async () => {
+  await withVercelApi(async (baseUrl) => {
+    const signupResponse = await fetch(`${baseUrl}/api/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Demo Attendee",
+        email: "demo-attendee@example.com",
+        password: "Demo-password-123",
+      }),
     });
+    assert.equal(signupResponse.status, 201);
+    const session = await signupResponse.json();
+    assert.equal(session.user.role, "attendee");
+    const authorization = { Authorization: `Bearer ${session.token}` };
+
+    const reservationResponse = await fetch(
+      `${baseUrl}/api/events/paper-gardens/bookings`,
+      {
+        method: "POST",
+        headers: { ...authorization, "Content-Type": "application/json" },
+        body: JSON.stringify({ tierId: "workshop", quantity: 2 }),
+      },
+    );
+    assert.equal(reservationResponse.status, 201);
+    const reservation = await reservationResponse.json();
+    assert.equal(reservation.status, "confirmed");
+    assert.equal(reservation.paymentStatus, "unpaid");
+
+    const bookingsResponse = await fetch(`${baseUrl}/api/me/bookings`, {
+      headers: authorization,
+    });
+    assert.equal(bookingsResponse.status, 200);
+    assert.equal((await bookingsResponse.json())[0].reference, reservation.reference);
+
+    const paymentResponse = await fetch(
+      `${baseUrl}/api/bookings/${encodeURIComponent(reservation.reference)}/pay`,
+      {
+        method: "POST",
+        headers: { ...authorization, "Content-Type": "application/json" },
+        body: "{}",
+      },
+    );
+    assert.equal(paymentResponse.status, 200);
+    const payment = await paymentResponse.json();
+    assert.equal(payment.booking.paymentStatus, "paid");
+    assert.match(payment.booking.ticket.qrDataUrl, /^data:image\/png;base64,/);
+
+    const eventsResponse = await fetch(`${baseUrl}/api/events`);
+    const events = await eventsResponse.json();
+    const workshop = events.find((event) => event.id === "paper-gardens")
+      .ticketTiers.find((tier) => tier.id === "workshop");
+    assert.equal(workshop.available, workshop.capacity - 2);
   });
 });

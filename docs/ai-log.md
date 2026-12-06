@@ -69,5 +69,5 @@
 ## Vercel demo events endpoint
 
 - **What I asked:** Use the in-memory demo approach so the Vercel preview can load its sample events.
-- **What came back:** Added a Vercel serverless `/api/events` function that seeds the six source-controlled demo events into an in-memory store and serves the existing event-list response, including search. The endpoint is read-only.
-- **What was wrong or changed:** Vercel does not run the local `scripts/server.js` process, so its SQLite-backed `/api/events` route was absent. The Vercel demo store is temporary and does not provide persistent bookings or account data; SQLite remains the local app's store.
+- **What came back:** Added a Vercel catch-all API function that seeds the six source-controlled demo events into an in-memory SQLite database and runs the existing API routes for browsing, attendee sign-in, reservations, mock payments, and booking lookup.
+- **What was wrong or changed:** Vercel does not run the local `scripts/server.js` process. The demo API keeps its database only in a warm function instance, so accounts, reservations, inventory updates, and ticket signatures are not guaranteed to be shared across instances or survive a cold start. SQLite remains the local app's persistent store.
