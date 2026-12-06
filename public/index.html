@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f3">
+    <meta
+      name="description"
+      content="Find local live events, book tickets and manage your bookings."
+    >
+    <title>Gather | Find your next live experience</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to events</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Gather home">
+        <span class="brand-mark" aria-hidden="true">g</span>
+        <span>gather<span class="brand-period">.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#discover">Discover</a>
+        <a href="#my-tickets">My tickets</a>
+      </nav>
+      <div class="header-actions">
+        <button class="text-button organizer-signin-button" id="organizer-signin-button" type="button">Organizer sign in</button>
+        <button class="text-button" id="account-button" type="button">Sign in</button>
+        <a class="header-cta" href="#discover">Find an event <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> MAKE ROOM FOR A GOOD TIME</p>
+          <h1 id="hero-title">A little more <em>life.</em><br>A lot more live.</h1>
+          <p class="hero-description">
+            Find the nights, sounds and stories you’ll be talking about long
+            after the encore.
+          </p>
+          <a class="button button-dark hero-button" href="#discover">
+            Explore events <span aria-hidden="true">↓</span>
+          </a>
+          <div class="hero-footnote">
+            <span class="avatar-stack" aria-hidden="true">
+              <span>J</span><span>M</span><span>A</span>
+            </span>
+            <span>Good plans start here.</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of a live music crowd">
+          <div class="hero-sun"></div>
+          <div class="hero-sticker">LIVE<br>MORE</div>
+          <div class="hero-stage">
+            <span class="stage-beam stage-beam-one"></span>
+            <span class="stage-beam stage-beam-two"></span>
+            <span class="stage-light"></span>
+            <span class="stage-person stage-person-one"></span>
+            <span class="stage-person stage-person-two"></span>
+            <span class="stage-person stage-person-three"></span>
+            <span class="stage-person stage-person-four"></span>
+          </div>
+          <div class="hero-art-label"><span>01</span> THE NIGHT IS YOURS</div>
+        </div>
+      </section>
+
+      <section class="event-section section-wrap" id="discover" aria-labelledby="events-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR NEXT GREAT STORY</p>
+            <h2 id="events-title">Find your <em>thing.</em></h2>
+          </div>
+          <p class="section-aside">Good things are happening near you.</p>
+        </div>
+
+        <form class="event-filters" id="event-filters" role="search">
+          <label class="search-field">
+            <span class="sr-only">Search events</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search-input" name="search" type="search" placeholder="Artist, event or venue" autocomplete="off">
+          </label>
+          <label class="select-field">
+            <span class="sr-only">Filter by event type</span>
+            <select id="category-filter" name="category">
+              <option value="">All experiences</option>
+            </select>
+          </label>
+          <label class="select-field sort-field">
+            <span class="sr-only">Sort events</span>
+            <select id="sort-filter" name="sort">
+              <option value="date">Soonest first</option>
+              <option value="name">Name A–Z</option>
+              <option value="price">Price: low to high</option>
+            </select>
+          </label>
+          <button class="button button-dark search-button" type="submit">Search</button>
+        </form>
+
+        <div class="results-line">
+          <p id="results-count" aria-live="polite">Finding good things…</p>
+          <span class="results-note"><span aria-hidden="true">✳</span> Hand-picked for a good night out</span>
+        </div>
+        <div class="event-grid" id="event-grid" aria-live="polite" aria-busy="true"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-spark" aria-hidden="true">✳</span>
+          <h3>No plans found. Yet.</h3>
+          <p>Try another search, or clear your filters and see what’s on.</p>
+          <button class="button button-outline" id="clear-filters" type="button">Clear filters</button>
+        </div>
+      </section>
+
+      <section class="ticket-section" aria-labelledby="ticket-heading">
+        <div class="ticket-promo">
+          <span class="promo-doodle" aria-hidden="true">✳</span>
+          <p class="eyebrow">YOUR NIGHT, YOUR WAY</p>
+          <h2 id="ticket-heading">Less scrolling.<br><em>More singing.</em></h2>
+          <p>Pick a plan, grab your spot, and let the good part begin.</p>
+          <a class="button button-light" href="#discover">Find your next thing <span aria-hidden="true">↗</span></a>
+          <span class="promo-orbit promo-orbit-one" aria-hidden="true"></span>
+          <span class="promo-orbit promo-orbit-two" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <section class="my-tickets section-wrap" id="my-tickets" aria-labelledby="tickets-title">
+        <div class="section-heading tickets-heading">
+          <div>
+            <p class="eyebrow">KEEP THE GOOD TIMES CLOSE</p>
+            <h2 id="tickets-title">Your <em>tickets.</em></h2>
+          </div>
+          <p class="section-aside" id="tickets-account-hint">Sign in to see your private bookings.</p>
+        </div>
+        <form class="lookup-form" id="lookup-form">
+          <label for="booking-reference">Have a booking reference?</label>
+          <div class="lookup-controls">
+            <input id="booking-reference" name="reference" type="text" placeholder="e.g. BK-AB12CD34EF" autocomplete="off" required>
+            <button class="button button-dark" type="submit">Look up booking</button>
+          </div>
+        </form>
+        <p class="form-message" id="lookup-message" role="status"></p>
+        <div class="booking-list" id="booking-list" aria-live="polite"></div>
+        <div class="waitlist-offers" id="waitlist-offer-panel" hidden>
+          <h3>Waitlist offers</h3>
+          <p>Offers are held for 15 minutes. Accept in time to complete checkout.</p>
+          <div class="booking-list" id="waitlist-offers" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="role-dashboard section-wrap" id="organizer-dashboard" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR EVENTS</p><h2>Organizer <em>studio.</em></h2></div>
+          <p class="section-aside">Create, publish, and staff your events.</p>
+        </div>
+        <form class="account-form" id="create-event-form">
+          <h3>Create an event</h3>
+          <div class="form-row">
+            <label>Event name<input name="name" required maxlength="120"></label>
+            <label>Category<input name="category" value="Live events" required></label>
+          </div>
+          <div class="form-row">
+            <label>Venue<input name="venue" required></label>
+            <label>Date<input name="startsAt" type="datetime-local"></label>
+          </div>
+          <label>Description<textarea name="description" rows="2"></textarea></label>
+          <div class="form-row">
+            <label>Ticket tier<input name="tierId" value="general" required></label>
+            <label>Capacity<input name="capacity" type="number" min="0" required></label>
+            <label>Price (cents)<input name="priceCents" type="number" min="0" value="0" required></label>
+          </div>
+          <button class="button button-dark" type="submit">Save draft</button>
+          <p class="form-message" id="organizer-message" role="status"></p>
+        </form>
+        <div class="booking-list" id="organizer-events"></div>
+        <h3>Your event bookings</h3>
+        <div class="booking-list" id="organizer-bookings"></div>
+        <form class="account-form" id="staff-form" hidden>
+          <h3>Assign event staff</h3>
+          <label>Event<select name="eventId" required></select></label>
+          <div class="form-row">
+            <label>Staff name<input name="name" required></label>
+            <label>Staff email<input name="email" type="email" required></label>
+          </div>
+          <label>Temporary password<input name="password" type="password" minlength="10" required></label>
+          <button class="button button-outline" type="submit">Create assigned staff account</button>
+          <p class="form-message" id="staff-message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="role-dashboard section-wrap" id="staff-dashboard" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">EVENT ACCESS</p><h2>Ticket <em>check-in.</em></h2></div>
+          <p class="section-aside">Check a paid booking against your assigned event.</p>
+        </div>
+        <form class="account-form" id="check-in-form">
+          <label>Signed ticket code<textarea name="token" rows="3" required placeholder="Scan a ticket or paste its signed code"></textarea></label>
+          <button class="button button-dark" type="submit">Check in ticket</button>
+          <button class="button button-outline" id="start-scanner" type="button">Scan with camera</button>
+          <video id="ticket-camera" playsinline hidden aria-label="Ticket QR scanner"></video>
+          <p class="form-message" id="check-in-message" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="/" aria-label="Gather home">
+        <span class="brand-mark" aria-hidden="true">g</span><span>gather<span class="brand-period">.</span></span>
+      </a>
+      <p>Made for nights worth remembering.</p>
+      <span class="footer-local"><span class="status-indicator"></span> Local preview</span>
+    </footer>
+
+    <dialog class="event-dialog" id="event-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-shell">
+        <button class="dialog-close" id="close-dialog" type="button" aria-label="Close event details">×</button>
+        <div class="dialog-event-art" id="dialog-art" aria-hidden="true"></div>
+        <div class="dialog-content">
+          <p class="eyebrow" id="dialog-category"></p>
+          <h2 id="dialog-title" tabindex="-1"></h2>
+          <p class="dialog-description" id="dialog-description"></p>
+          <div class="dialog-meta">
+            <span id="dialog-date"></span>
+            <span id="dialog-venue"></span>
+          </div>
+          <div class="dialog-stage" id="reserve-stage">
+            <h3>Make it a night.</h3>
+            <form id="reserve-form" class="booking-form">
+              <label>
+                Ticket type
+                <select id="tier-select" name="tierId" required></select>
+              </label>
+              <div class="form-row">
+                <label>
+                  Your name
+                  <input id="attendee-name" name="attendeeName" type="text" maxlength="100" autocomplete="name" required>
+                </label>
+                <label class="quantity-label">
+                  Tickets
+                  <input id="ticket-quantity" name="quantity" type="number" min="1" max="10" value="1" required>
+                </label>
+              </div>
+              <p class="tier-availability" id="tier-availability"></p>
+              <button class="button button-dark button-wide" id="reserve-button" type="submit">Reserve tickets</button>
+            </form>
+            <p class="form-message" id="booking-message" role="status"></p>
+            <p class="mock-note">Secure checkout preview · Mock payment only · No real card details</p>
+          </div>
+          <div class="dialog-stage" id="waitlist-stage" hidden>
+            <h3>Be first in line.</h3>
+            <form class="waitlist-form" id="waitlist-form">
+              <p>This ticket type is sold out. Join the queue and we’ll save your place.</p>
+              <label>
+                Your name
+                <input id="waitlist-name" name="attendeeName" type="text" maxlength="100" autocomplete="name" required>
+              </label>
+              <label>
+                Tickets requested
+                <input id="waitlist-quantity" name="quantity" type="number" min="1" max="10" value="1" required>
+              </label>
+              <button class="button button-outline button-wide" type="submit">Join the waitlist</button>
+            </form>
+            <p class="form-message" id="waitlist-message" role="status"></p>
+          </div>
+          <div class="dialog-stage payment-stage" id="payment-stage" hidden>
+            <div class="countdown-row">
+              <div><p class="eyebrow">YOUR SPOT IS RESERVED</p><h3>One last little thing.</h3></div>
+              <div class="countdown" id="countdown" aria-live="off">05:00</div>
+            </div>
+            <p class="payment-copy">Your tickets are held while you complete this simulated payment.</p>
+            <div class="mock-payment-card">
+              <span class="mock-card-chip" aria-hidden="true"></span>
+              <span>DEMO CHECKOUT</span>
+              <strong id="payment-total"></strong>
+            </div>
+            <button class="button button-dark button-wide" id="pay-button" type="button">Complete mock payment</button>
+            <button class="text-button" id="release-button" type="button">Cancel and release tickets</button>
+            <p class="form-message" id="payment-message" role="status"></p>
+            <p class="mock-note">This is a demo. No payment is processed and no card information is collected.</p>
+          </div>
+          <div class="dialog-stage success-stage" id="success-stage" hidden>
+            <span class="success-icon" aria-hidden="true">✓</span>
+            <p class="eyebrow">IT’S A DATE</p>
+            <h3>You’re on the list.</h3>
+            <p id="success-reference"></p>
+            <button class="button button-dark button-wide" id="done-button" type="button">Lovely, thanks</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="event-dialog account-dialog" id="account-dialog" aria-labelledby="account-title">
+      <div class="dialog-shell">
+        <button class="dialog-close" id="close-account-dialog" type="button" aria-label="Close account">×</button>
+        <div class="dialog-content">
+          <p class="eyebrow">YOUR GATHER ACCOUNT</p>
+          <h2 id="account-title">Welcome <em>in.</em></h2>
+          <div class="account-tabs">
+            <button type="button" class="button button-outline" data-auth-mode="login">Attendee / staff sign in</button>
+            <button type="button" class="button button-outline" data-auth-mode="organizer">Organizer sign in</button>
+            <button type="button" class="button button-outline" data-auth-mode="signup">Create attendee account</button>
+          </div>
+          <p class="mock-note" id="auth-context">Sign in to your attendee or assigned staff account.</p>
+          <form class="account-form" id="auth-form">
+            <label id="auth-name-label" hidden>Name<input name="name" autocomplete="name" minlength="2"></label>
+            <label>Email<input name="email" type="email" autocomplete="email" required></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" minlength="10" required></label>
+            <button class="button button-dark button-wide" id="auth-submit" type="submit">Sign in</button>
+            <p class="form-message" id="auth-message" role="status"></p>
+          </form>
+          <p class="mock-note">Organizer accounts are provisioned by the site owner. Public sign-up is attendee-only.</p>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

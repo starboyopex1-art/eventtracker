@@ -1,0 +1,21 @@
+{
+  "name": "event-ticketing-capstone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.js",
+    "benchmark": "node scripts/benchmark-lookup.js",
+    "reproduce:overselling": "node scripts/reproduce-last-ticket.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "create:organizer": "node scripts/create-organizer.js",
+    "start": "node scripts/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
