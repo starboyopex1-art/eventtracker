@@ -37,6 +37,7 @@ let secondsRemaining = holdDurationSeconds;
 let toastTimeout;
 let currentUser = getSession()?.user;
 let authMode = "login";
+let editingEventId;
 
 function formatMoney(cents, currency = "USD") {
   return new Intl.NumberFormat(currency === "NGN" ? "en-NG" : undefined, {
@@ -641,6 +642,12 @@ async function loadOrganizerEvents() {
     const details = document.createElement("p");
     details.textContent = `${event.id} · ${event.published ? "Published" : "Draft"} · ${event.ticketTiers.reduce((sum, tier) => sum + tier.capacity, 0)} tickets`;
     article.append(title, details);
+    const edit = document.createElement("button");
+    edit.className = "button button-outline";
+    edit.type = "button";
+    edit.textContent = "Edit event";
+    edit.addEventListener("click", () => populateEventForm(event));
+    article.append(edit);
     if (!event.published) {
       const publish = document.createElement("button");
       publish.className = "button button-outline";
@@ -673,6 +680,90 @@ async function loadOrganizerEvents() {
     ),
   );
 }
+
+const eventForm = document.querySelector("#create-event-form");
+const eventTierList = document.querySelector("#event-ticket-tiers");
+
+function addEventTier(tier = {}) {
+  const row = document.createElement("fieldset");
+  row.className = "ticket-tier-row";
+  const heading = document.createElement("legend");
+  heading.textContent = "Ticket tier";
+  const fields = document.createElement("div");
+  fields.className = "form-row";
+
+  const definitions = [
+    { name: "tierId", label: "Tier name / ID", value: tier.id ?? "", required: true },
+    { name: "capacity", label: "Capacity", value: tier.capacity ?? "", type: "number", min: 0, step: 1, required: true },
+    { name: "price", label: "Price", value: tier.priceCents === undefined ? "" : tier.priceCents / 100, type: "number", min: 0, step: "0.01", required: true },
+  ];
+  for (const definition of definitions) {
+    const label = document.createElement("label");
+    label.textContent = definition.label;
+    if (definition.name === "price") label.dataset.tierPrice = "true";
+    const input = document.createElement("input");
+    input.name = definition.name;
+    input.value = String(definition.value);
+    input.required = definition.required;
+    if (definition.type) input.type = definition.type;
+    if (definition.min !== undefined) input.min = String(definition.min);
+    if (definition.step !== undefined) input.step = String(definition.step);
+    label.append(input);
+    fields.append(label);
+  }
+
+  const remove = document.createElement("button");
+  remove.className = "button button-outline";
+  remove.type = "button";
+  remove.textContent = "Remove tier";
+  remove.addEventListener("click", () => row.remove());
+  row.append(heading, fields, remove);
+  eventTierList.append(row);
+  updateTierPriceLabels();
+}
+
+function updateTierPriceLabels() {
+  const currency = eventForm.elements.currency.value || "currency";
+  for (const label of eventTierList.querySelectorAll("[data-tier-price]")) {
+    label.firstChild.textContent = `Price (${currency})`;
+  }
+}
+
+function resetEventForm() {
+  editingEventId = undefined;
+  eventForm.reset();
+  eventForm.elements.currency.value = "NGN";
+  eventTierList.replaceChildren();
+  addEventTier({ id: "general", priceCents: 0 });
+  document.querySelector("#event-form-title").textContent = "Create an event";
+  document.querySelector("#event-form-submit").textContent = "Save draft";
+  document.querySelector("#event-form-cancel").hidden = true;
+}
+
+function populateEventForm(event) {
+  editingEventId = event.id;
+  eventForm.elements.name.value = event.name;
+  eventForm.elements.category.value = event.category;
+  eventForm.elements.venue.value = event.venue;
+  eventForm.elements.startsAt.value = event.startsAt?.slice(0, 16) ?? "";
+  eventForm.elements.currency.value = event.currency;
+  eventForm.elements.description.value = event.description;
+  eventTierList.replaceChildren();
+  for (const tier of event.ticketTiers) addEventTier(tier);
+  document.querySelector("#event-form-title").textContent = `Edit ${event.name}`;
+  document.querySelector("#event-form-submit").textContent = "Save event changes";
+  document.querySelector("#event-form-cancel").hidden = false;
+  document.querySelector("#organizer-message").textContent = "";
+  updateTierPriceLabels();
+  eventForm.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+eventForm.elements.currency.addEventListener("input", updateTierPriceLabels);
+document.querySelector("#add-ticket-tier").addEventListener("click", () => {
+  addEventTier();
+});
+
+document.querySelector("#event-form-cancel").addEventListener("click", resetEventForm);
 
 async function refreshAccount() {
   const session = getSession();
@@ -1012,38 +1103,71 @@ document.querySelector("#auth-form").addEventListener("submit", async (event) =>
   }
 });
 
-document.querySelector("#create-event-form").addEventListener("submit", async (event) => {
+eventForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = event.currentTarget;
-  const data = new FormData(form);
+  const data = new FormData(eventForm);
+  const ticketTiers = [...eventTierList.querySelectorAll(".ticket-tier-row")].map((row) => {
+    const values = Object.fromEntries(
+      [...row.querySelectorAll("input")].map((input) => [input.name, input.value]),
+    );
+    const price = Number(values.price);
+    return {
+      id: values.tierId.trim(),
+      capacity: Number(values.capacity),
+      priceCents: Math.round(price * 100),
+      price,
+    };
+  });
+  if (
+    ticketTiers.length === 0 ||
+    ticketTiers.some((tier) =>
+      !tier.id ||
+      !Number.isSafeInteger(tier.capacity) ||
+      !Number.isFinite(tier.price) ||
+      tier.price < 0 ||
+      !Number.isSafeInteger(tier.priceCents)
+    )
+  ) {
+    setMessage(document.querySelector("#organizer-message"), "Add at least one valid ticket tier with a whole-number capacity and a valid price.");
+    return;
+  }
   try {
     const startsAt = data.get("startsAt");
-    const created = await apiRequest("/api/events", {
-      method: "POST",
-      body: {
-        name: data.get("name"),
-        category: data.get("category"),
-        venue: data.get("venue"),
-        description: data.get("description"),
-        ...(startsAt ? { startsAt: new Date(startsAt).toISOString() } : {}),
-        ticketTiers: [{
-          id: data.get("tierId"),
-          capacity: Number(data.get("capacity")),
-          priceCents: Number(data.get("priceCents")),
-        }],
+    const saved = await apiRequest(
+      editingEventId
+        ? `/api/events/${encodeURIComponent(editingEventId)}`
+        : "/api/events",
+      {
+        method: editingEventId ? "PATCH" : "POST",
+        body: {
+          name: data.get("name"),
+          category: data.get("category"),
+          venue: data.get("venue"),
+          description: data.get("description"),
+          currency: data.get("currency"),
+          ...(startsAt ? { startsAt: new Date(startsAt).toISOString() } : {}),
+          ticketTiers: ticketTiers.map(({ id, capacity, priceCents }) => ({
+            id,
+            capacity,
+            priceCents,
+          })),
+        },
       },
-    });
-    form.reset();
+    );
     setMessage(
       document.querySelector("#organizer-message"),
-      `Draft saved: ${created.name}. Publish it when it is ready.`,
+      editingEventId ? `Event updated: ${saved.name}.` : `Draft saved: ${saved.name}. Publish it when it is ready.`,
       { success: true },
     );
+    resetEventForm();
     await loadOrganizerEvents();
+    await loadEvents();
   } catch (error) {
     setMessage(document.querySelector("#organizer-message"), errorMessage(error));
   }
 });
+
+resetEventForm();
 
 document.querySelector("#staff-form").addEventListener("submit", async (event) => {
   event.preventDefault();

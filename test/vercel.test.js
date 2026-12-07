@@ -43,6 +43,11 @@ test("Vercel API serves the seeded demo catalog", async () => {
     assert.equal(events[0].ticketTiers[0].available, events[0].ticketTiers[0].capacity);
     assert.ok(events.every((event) => event.venue.includes("Nigeria")));
     assert.ok(events.every((event) => event.currency === "NGN"));
+    assert.equal(
+      events.find((event) => event.id === "afterglow-live")
+        .ticketTiers.find((tier) => tier.id === "standard").priceCents,
+      320000,
+    );
   });
 });
 

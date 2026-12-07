@@ -630,21 +630,93 @@ export class SqliteEventStore {
     return row ? this.#recordFromRow(row) : undefined;
   }
 
-  updateEventLocationAndCurrency(id, { venue, currency }) {
+  updateEvent(id, changes) {
     this.#assertOpen();
     const record = this.find(id);
     if (!record) {
       fail("EVENT_NOT_FOUND", `Event "${id}" was not found.`);
     }
-
     const updatedEvent = createEvent({
       ...record.event,
-      venue,
-      currency,
+      ...changes,
+      id,
+      organizerId: record.event.organizerId,
     });
-    this.#database
-      .prepare("UPDATE events SET venue = ?, currency = ? WHERE id = ?")
-      .run(updatedEvent.venue, updatedEvent.currency, id);
+
+    this.#transaction(() => {
+      const currentTiers = this.#database
+        .prepare(
+          `SELECT tier_id AS id, capacity, available
+           FROM ticket_tiers WHERE event_id = ?`,
+        )
+        .all(id);
+      const updatedTierIds = new Set(updatedEvent.ticketTiers.map((tier) => tier.id));
+      for (const tier of currentTiers) {
+        if (updatedTierIds.has(tier.id)) continue;
+        const references = this.#database
+          .prepare(
+            `SELECT
+               (SELECT COUNT(*) FROM bookings WHERE event_id = ? AND tier_id = ?) +
+               (SELECT COUNT(*) FROM waitlist_entries WHERE event_id = ? AND tier_id = ?)
+               AS count`,
+          )
+          .get(id, tier.id, id, tier.id);
+        if (references.count > 0) {
+          fail(
+            "TICKET_TIER_IN_USE",
+            `Ticket tier "${tier.id}" cannot be removed because it has booking or waitlist history.`,
+          );
+        }
+        this.#database
+          .prepare("DELETE FROM ticket_tiers WHERE event_id = ? AND tier_id = ?")
+          .run(id, tier.id);
+      }
+
+      const updateEvent = this.#database.prepare(
+        `UPDATE events
+         SET name = ?, description = ?, venue = ?, starts_at = ?, category = ?,
+             currency = ?, price_cents = ?
+         WHERE id = ?`,
+      );
+      updateEvent.run(
+        updatedEvent.name,
+        updatedEvent.description,
+        updatedEvent.venue,
+        updatedEvent.startsAt ?? null,
+        updatedEvent.category,
+        updatedEvent.currency,
+        updatedEvent.priceCents,
+        id,
+      );
+
+      for (const tier of updatedEvent.ticketTiers) {
+        const current = currentTiers.find((item) => item.id === tier.id);
+        if (!current) {
+          this.#database
+            .prepare(
+              `INSERT INTO ticket_tiers
+               (event_id, tier_id, capacity, available, price_cents)
+               VALUES (?, ?, ?, ?, ?)`,
+            )
+            .run(id, tier.id, tier.capacity, tier.capacity, tier.priceCents);
+          continue;
+        }
+        const soldOrHeld = current.capacity - current.available;
+        if (tier.capacity < soldOrHeld) {
+          fail(
+            "TICKETS_SOLD_EXCEED_CAPACITY",
+            `Capacity for "${tier.id}" cannot be lower than its ${soldOrHeld} sold or reserved tickets.`,
+          );
+        }
+        this.#database
+          .prepare(
+            `UPDATE ticket_tiers
+             SET capacity = ?, available = ?, price_cents = ?
+             WHERE event_id = ? AND tier_id = ?`,
+          )
+          .run(tier.capacity, tier.capacity - soldOrHeld, tier.priceCents, id, tier.id);
+      }
+    });
     return this.find(id);
   }
 

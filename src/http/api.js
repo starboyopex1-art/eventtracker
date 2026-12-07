@@ -22,6 +22,7 @@ const statusByError = new Map([
   ["INVALID_EVENT_CATEGORY", 400],
   ["INVALID_CURRENCY", 400],
   ["INVALID_PRICE", 400],
+  ["TICKET_TIER_IN_USE", 409],
   ["INVALID_EVENT_DATE", 400],
   ["INVALID_CAPACITY_FILTER", 400],
   ["INVALID_SEARCH_QUERY", 400],
@@ -45,6 +46,7 @@ const statusByError = new Map([
   ["EVENT_ALREADY_PUBLISHED", 409],
   ["EVENT_NOT_PUBLISHED", 409],
   ["SOLD_OUT", 409],
+  ["TICKETS_SOLD_EXCEED_CAPACITY", 409],
   ["TICKETS_AVAILABLE", 409],
   ["DUPLICATE_BOOKING_REFERENCE", 409],
   ["BOOKING_NOT_ACTIVE", 409],
@@ -379,8 +381,24 @@ async function dispatch(request, response, url, store, ticketSecret) {
     ) {
       throw new DomainError("EVENT_NOT_FOUND", `Event "${resourceId}" was not found.`);
     }
+    if (request.method === "PATCH") {
+      const organizer = getUser(request, store, "organizer");
+      assertEventOwner(store, resourceId, organizer);
+      const body = await readJsonBody(request);
+      const updated = store.updateEvent(resourceId, {
+        name: body.name,
+        description: body.description,
+        venue: body.venue,
+        startsAt: body.startsAt || undefined,
+        category: body.category,
+        currency: body.currency,
+        ticketTiers: body.ticketTiers,
+      });
+      sendJson(request, response, 200, presentEvent(updated));
+      return;
+    }
     if (request.method !== "GET" && request.method !== "HEAD") {
-      throw methodNotAllowed("GET, HEAD");
+      throw methodNotAllowed("GET, HEAD, PATCH");
     }
     sendJson(request, response, 200, presentEvent(record));
     return;

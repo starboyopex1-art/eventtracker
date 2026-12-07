@@ -31,16 +31,41 @@ test("demo events are seeded idempotently without resetting existing inventory",
     assert.equal(store.find("afterglow-live").event.venue, "The Greenhouse, Lagos, Nigeria");
     assert.equal(store.find("afterglow-live").event.currency, "NGN");
     assert.equal(store.find("afterglow-live").ticketing.available("standard"), 119);
+    assert.equal(
+      store.find("afterglow-live").event.ticketTiers.find((tier) => tier.id === "standard").priceCents,
+      320000,
+    );
+    store.updateEvent("afterglow-live", {
+      ...store.find("afterglow-live").event,
+      venue: "Organizer's updated venue, Kano, Nigeria",
+      ticketTiers: [
+        { id: "standard", capacity: 120, priceCents: 400000 },
+        { id: "front-row", capacity: 24, priceCents: 680000 },
+      ],
+    });
 
     const secondSeed = seedDemoEvents(store);
     assert.deepEqual(secondSeed, { createdCount: 0, publishedCount: 6 });
     assert.equal(store.find("afterglow-live").ticketing.available("standard"), 119);
+    assert.equal(
+      store.find("afterglow-live").event.venue,
+      "Organizer's updated venue, Kano, Nigeria",
+    );
+    assert.equal(
+      store.find("afterglow-live").event.ticketTiers.find((tier) => tier.id === "standard").priceCents,
+      400000,
+    );
     assert.equal(
       store.find("afterglow-live").ticketing.findBooking(booking.reference).attendeeName,
       "Ada",
     );
     assert.ok(store.publishedEvents().every((record) => record.event.currency === "NGN"));
     assert.ok(store.publishedEvents().every((record) => record.event.venue.includes("Nigeria")));
+    assert.ok(
+      store.publishedEvents().every((record) =>
+        record.event.ticketTiers.every((tier) => tier.priceCents >= 100_000),
+      ),
+    );
   } finally {
     store.close();
   }
