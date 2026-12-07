@@ -164,6 +164,22 @@ select:focus-visible {
   background: white;
 }
 
+.ticket-tier-row {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.ticket-tier-row legend {
+  padding: 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .account-tabs,
 .form-row {
   display: flex;

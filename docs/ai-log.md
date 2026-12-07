@@ -77,3 +77,9 @@
 - **What I asked:** Restore the original six demo events and only localize their venues and currency.
 - **What came back:** Restored the original event names, descriptions, categories, schedules, ticket tiers, and imagery. Updated the sample venues to Nigerian locations and prices to display in naira.
 - **What was wrong or changed:** The local SQLite database may already contain the previous demo or movie listings. Seeding updates the six restored events' locations and currency without resetting available tickets or bookings, and keeps the movie-only entries hidden from public discovery.
+
+## Organizer editing, naira prices, and build workflow
+
+- **What I asked:** Complete the PDF's Git workflow, add organizer event editing, and correct the demo price amounts.
+- **What came back:** Started this work on `build-10`; added an owner-authorized event edit route and organizer form for editing details, currency, tier prices/capacities, and adding/removing ticket tiers. Seed sample prices are now sensible naira amounts (for example ₦3,200 instead of ₦32). Legacy price/location updates preserve sold inventory, bookings, and organizer changes. Added a pull request template reinforcing the branch-and-review process.
+- **What was wrong or changed:** Organizer edits now preserve sold/reserved inventory, reject capacity reductions below tickets already sold, and protect tiers with booking/waitlist history from deletion. Prices entered in the form are currency units and converted to minor units for storage. Changes must be committed on `build-N`, pushed to that branch, reviewed through a pull request, and merged into `main` only after CI passes.

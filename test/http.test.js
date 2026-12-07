@@ -329,6 +329,75 @@ test("role authentication protects private bookings, organizer events, and staff
     });
     assert.deepEqual(await otherOrganizerBookings.json(), []);
 
+    const updatedEvent = await fetch(`${baseUrl}/api/events/owned-event`, {
+      method: "PATCH",
+      headers: { ...organizerAuth, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Owned Event Updated",
+        description: "Event details can now be edited.",
+        venue: "Lagos, Nigeria",
+        category: "Live music",
+        currency: "NGN",
+        ticketTiers: [
+          { id: "general", capacity: 4, priceCents: 320000 },
+          { id: "vip", capacity: 2, priceCents: 680000 },
+        ],
+      }),
+    });
+    assert.equal(updatedEvent.status, 200);
+    const updated = await updatedEvent.json();
+    assert.equal(updated.name, "Owned Event Updated");
+    assert.equal(updated.currency, "NGN");
+    assert.equal(updated.ticketTiers.find((tier) => tier.id === "general").available, 3);
+    assert.equal(updated.ticketTiers.find((tier) => tier.id === "general").priceCents, 320000);
+    assert.equal(updated.ticketTiers.find((tier) => tier.id === "vip").available, 2);
+
+    const unauthorizedEdit = await fetch(`${baseUrl}/api/events/owned-event`, {
+      method: "PATCH",
+      headers: { ...otherOrganizerAuth, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Unauthorized",
+        venue: "Elsewhere",
+        category: "Live music",
+        currency: "NGN",
+        ticketTiers: [{ id: "general", capacity: 4, priceCents: 100 }],
+      }),
+    });
+    assert.equal(unauthorizedEdit.status, 403);
+
+    const lowerCapacity = await fetch(`${baseUrl}/api/events/owned-event`, {
+      method: "PATCH",
+      headers: { ...organizerAuth, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Must Roll Back",
+        venue: "Elsewhere",
+        category: "Live music",
+        currency: "NGN",
+        ticketTiers: [{ id: "general", capacity: 0, priceCents: 100 }],
+      }),
+    });
+    assert.equal(lowerCapacity.status, 409);
+
+    const removeBookedTier = await fetch(`${baseUrl}/api/events/owned-event`, {
+      method: "PATCH",
+      headers: { ...organizerAuth, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Must Also Roll Back",
+        venue: "Elsewhere",
+        category: "Live music",
+        currency: "NGN",
+        ticketTiers: [{ id: "vip", capacity: 2, priceCents: 680000 }],
+      }),
+    });
+    assert.equal(removeBookedTier.status, 409);
+
+    const stillOwned = await fetch(`${baseUrl}/api/organizer/events`, {
+      headers: organizerAuth,
+    });
+    const ownedEvents = await stillOwned.json();
+    assert.equal(ownedEvents[0].name, "Owned Event Updated");
+    assert.equal(ownedEvents[0].ticketTiers.length, 2);
+
     const staffCreated = await postJson(
       baseUrl,
       "/api/events/owned-event/staff",

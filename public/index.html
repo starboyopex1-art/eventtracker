@@ -152,7 +152,7 @@
           <p class="section-aside">Create, publish, and staff your events.</p>
         </div>
         <form class="account-form" id="create-event-form">
-          <h3>Create an event</h3>
+          <h3 id="event-form-title">Create an event</h3>
           <div class="form-row">
             <label>Event name<input name="name" required maxlength="120"></label>
             <label>Category<input name="category" value="Live events" required></label>
@@ -161,13 +161,18 @@
             <label>Venue<input name="venue" required></label>
             <label>Date<input name="startsAt" type="datetime-local"></label>
           </div>
-          <label>Description<textarea name="description" rows="2"></textarea></label>
           <div class="form-row">
-            <label>Ticket tier<input name="tierId" value="general" required></label>
-            <label>Capacity<input name="capacity" type="number" min="0" required></label>
-            <label>Price (cents)<input name="priceCents" type="number" min="0" value="0" required></label>
+            <label>Currency code<input name="currency" value="NGN" pattern="[A-Z]{3}" maxlength="3" required></label>
           </div>
-          <button class="button button-dark" type="submit">Save draft</button>
+          <label>Description<textarea name="description" rows="2"></textarea></label>
+          <div class="section-heading">
+            <h4>Ticket tiers</h4>
+            <button class="button button-outline" id="add-ticket-tier" type="button">Add ticket tier</button>
+          </div>
+          <div id="event-ticket-tiers"></div>
+          <p class="mock-note">Prices are entered in currency units (for example, 3,200 NGN). Sold and reserved tickets remain protected when capacity changes.</p>
+          <button class="button button-dark" id="event-form-submit" type="submit">Save draft</button>
+          <button class="button button-outline" id="event-form-cancel" type="button" hidden>Cancel edit</button>
           <p class="form-message" id="organizer-message" role="status"></p>
         </form>
         <div class="booking-list" id="organizer-events"></div>

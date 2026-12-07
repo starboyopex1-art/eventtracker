@@ -9,8 +9,8 @@ export const demoEvents = [
     category: "Live music",
     currency: "NGN",
     ticketTiers: [
-      { id: "standard", capacity: 120, priceCents: 3200 },
-      { id: "front-row", capacity: 24, priceCents: 6800 },
+      { id: "standard", capacity: 120, priceCents: 320000 },
+      { id: "front-row", capacity: 24, priceCents: 680000 },
     ],
   },
   {
@@ -23,8 +23,8 @@ export const demoEvents = [
     category: "Food & drink",
     currency: "NGN",
     ticketTiers: [
-      { id: "table-seat", capacity: 32, priceCents: 5400 },
-      { id: "chef-counter", capacity: 8, priceCents: 8200 },
+      { id: "table-seat", capacity: 32, priceCents: 540000 },
+      { id: "chef-counter", capacity: 8, priceCents: 820000 },
     ],
   },
   {
@@ -37,8 +37,8 @@ export const demoEvents = [
     category: "Arts & culture",
     currency: "NGN",
     ticketTiers: [
-      { id: "workshop", capacity: 18, priceCents: 2800 },
-      { id: "plus-kit", capacity: 12, priceCents: 3900 },
+      { id: "workshop", capacity: 18, priceCents: 280000 },
+      { id: "plus-kit", capacity: 12, priceCents: 390000 },
     ],
   },
   {
@@ -51,8 +51,8 @@ export const demoEvents = [
     category: "Live music",
     currency: "NGN",
     ticketTiers: [
-      { id: "general", capacity: 75, priceCents: 2500 },
-      { id: "lounge", capacity: 16, priceCents: 5900 },
+      { id: "general", capacity: 75, priceCents: 250000 },
+      { id: "lounge", capacity: 16, priceCents: 590000 },
     ],
   },
   {
@@ -65,8 +65,8 @@ export const demoEvents = [
     category: "Food & drink",
     currency: "NGN",
     ticketTiers: [
-      { id: "entry", capacity: 200, priceCents: 1200 },
-      { id: "early-entry", capacity: 40, priceCents: 2200 },
+      { id: "entry", capacity: 200, priceCents: 120000 },
+      { id: "early-entry", capacity: 40, priceCents: 220000 },
     ],
   },
   {
@@ -79,8 +79,8 @@ export const demoEvents = [
     category: "Arts & culture",
     currency: "NGN",
     ticketTiers: [
-      { id: "screening", capacity: 90, priceCents: 1800 },
-      { id: "double-seat", capacity: 20, priceCents: 4200 },
+      { id: "screening", capacity: 90, priceCents: 180000 },
+      { id: "double-seat", capacity: 20, priceCents: 420000 },
     ],
   },
 ];
@@ -89,6 +89,15 @@ export const withdrawnDemoEventIds = Object.freeze([
   "agbara-nla-return",
   "jagun-jagun-screening",
 ]);
+
+const legacyDemoLocations = Object.freeze({
+  "afterglow-live": "The Greenhouse, Austin",
+  "sunday-table": "Juniper House, Austin",
+  "paper-gardens": "Eastside Studio, Austin",
+  "rooftop-sessions": "Sol Rooftop, Austin",
+  "little-night-market": "Foundry Yard, Austin",
+  "blue-hour-film": "Vista Deck, Austin",
+});
 
 export function seedDemoEvents(store) {
   let createdCount = 0;
@@ -99,10 +108,24 @@ export function seedDemoEvents(store) {
       store.publish(event.id);
       createdCount += 1;
     } else {
-      store.updateEventLocationAndCurrency(event.id, {
-        venue: event.venue,
-        currency: event.currency,
+      const updates = {};
+      if (existing.event.venue === legacyDemoLocations[event.id]) {
+        updates.venue = event.venue;
+        updates.currency = event.currency;
+      }
+      let pricesChanged = false;
+      const ticketTiers = existing.event.ticketTiers.map((tier) => {
+        const sourceTier = event.ticketTiers.find((item) => item.id === tier.id);
+        if (sourceTier && tier.priceCents === sourceTier.priceCents / 100) {
+          pricesChanged = true;
+          return { ...tier, priceCents: sourceTier.priceCents };
+        }
+        return tier;
       });
+      if (pricesChanged) updates.ticketTiers = ticketTiers;
+      if (Object.keys(updates).length > 0) {
+        store.updateEvent(event.id, { ...existing.event, ...updates });
+      }
       if (!existing.published) {
         store.publish(event.id);
       }
